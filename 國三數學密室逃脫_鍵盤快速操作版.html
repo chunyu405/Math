@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數學密室逃脫｜國三腦力挑戰</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--panel2:#22334c;--ink:#f4f7fb;--muted:#b7c5d8;--gold:#ffd166;--cyan:#66e3dc;--green:#80ed99;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 10%,#243d5c 0,transparent 35%),linear-gradient(135deg,#0c1422,#15253b);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 48px}.hero{text-align:center;padding:20px 10px 18px}.eyebrow{color:var(--cyan);letter-spacing:.18em;font-size:.8rem;font-weight:800}.hero h1{font-size:clamp(1.8rem,5vw,3rem);margin:8px 0;color:var(--gold)}.hero p{color:var(--muted);margin:0}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0}.progress{height:9px;background:#34445c;border-radius:99px;overflow:hidden;flex:1;min-width:150px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .3s}.pill{background:#263a55;border:1px solid #3b5473;padding:8px 12px;border-radius:99px;color:var(--muted);font-size:.9rem}
+.card{background:linear-gradient(160deg,rgba(31,48,71,.97),rgba(22,34,52,.98));border:1px solid #38516e;border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px #0005}
+h2{margin:0 0 8px;font-size:1.55rem}.desc{color:var(--muted);line-height:1.7;margin:0 0 18px}.stage{display:none}.stage.active{display:block}.stagehead{display:flex;gap:12px;align-items:center;margin-bottom:14px}.num{width:42px;height:42px;border-radius:14px;background:#314a67;color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:1.15rem;flex:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:800;transition:.15s}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.primary{background:var(--gold);color:#172033}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.secondary{background:#314862;color:var(--ink);border:1px solid #506985}.secondary:hover{background:#3b5878}.choice{display:block;width:100%;text-align:left;background:#263a55;color:var(--ink);border:1px solid #48617d;margin:9px 0}.choice:hover{background:#314d6d}.choice.correct{border-color:var(--green);background:#1c493e}.choice.wrong{border-color:var(--red);background:#512d39}
+.feedback{margin:14px 0;padding:12px 14px;border-radius:12px;background:#263a55;color:var(--muted);line-height:1.6;display:none}.feedback.show{display:block}.feedback.good{border:1px solid #4d9d78;color:#c9f7d8}.feedback.bad{border:1px solid #a95d68;color:#ffd2d2}
+.boatboard{display:grid;grid-template-columns:1fr 110px 1fr;gap:10px;align-items:stretch;margin:18px 0}.bank{background:#17283d;border:1px solid #3b5674;border-radius:16px;padding:14px;min-height:190px}.bank h3{text-align:center;margin:0 0 12px;color:var(--cyan)}.tokens{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:88px;align-content:flex-start}.token{padding:9px 11px;border-radius:12px;background:#314965;border:1px solid #58728e;color:white;font-weight:700}.token.selected{outline:3px solid var(--gold);background:#5a4b2a}.river{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;color:#9ac8e5;text-align:center}.boat{width:100%;padding:15px 4px;border-radius:40% 40% 14px 14px;background:#8c633d;border:3px solid #c89b63;color:white;font-size:.85rem}.boat small{display:block;color:#ffe4bc;margin-top:5px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}.hint{font-size:.92rem;color:var(--muted);line-height:1.6}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:330px;margin:18px auto}.cell{aspect-ratio:1;border-radius:13px;background:#31445f;border:2px solid #526b88;color:white;font-size:1.8rem;font-weight:900}.cell.on{background:#f4cf66;color:#243044;box-shadow:0 0 18px #ffd16666}.cell:hover{transform:scale(1.03)}
+.codeinputs{display:flex;gap:8px;justify-content:center;margin:18px 0}.codeinputs input{width:48px;height:58px;text-align:center;font-size:1.6rem;font-weight:900;color:white;background:#101c2c;border:2px solid #58728e;border-radius:12px}
+
+.match-panel{background:#17283d;border:1px solid #3b5674;border-radius:18px;padding:22px 12px;margin:18px 0;text-align:center}
+.match-caption{font-size:.78rem;letter-spacing:.2em;color:var(--cyan);font-weight:900;margin-bottom:20px}
+.match-equation{display:flex;align-items:center;justify-content:center;gap:clamp(9px,3vw,24px);min-height:118px}
+.match-symbol{font-size:2.3rem;font-weight:900;color:#f4f7fb}
+.match-digit{position:relative;display:inline-block;width:62px;height:108px;flex:none;isolation:isolate}
+.seg{position:absolute;display:block;border:0;padding:0;background:transparent;border-radius:8px;cursor:pointer}
+.seg.on{background:linear-gradient(180deg,#fff0bd 0%,#e8b34f 48%,#b87524 100%);box-shadow:0 0 12px #ffd16688;border:1px solid #ffe3a0;z-index:2}
+.seg.off{background:rgba(75,96,121,.22);border:1px dashed #7890aa;opacity:.8;z-index:1}
+.seg.selected{outline:3px solid var(--cyan);outline-offset:3px}
+.seg.a,.seg.g,.seg.d{height:10px;width:76%;left:12%}
+.seg.a{top:0}.seg.g{top:49px}.seg.d{bottom:0}
+.seg.f,.seg.b,.seg.e,.seg.c{width:10px;height:39%;top:7%}
+.seg.f,.seg.e{left:0}.seg.b,.seg.c{right:0}.seg.e,.seg.c{top:54%}
+.static-digit .seg{pointer-events:none}
+.match-instruction{color:var(--muted);font-size:.92rem;margin-top:20px;min-height:1.5em}
+@media(max-width:420px){.match-digit{transform:scale(.84);margin:0 -4px}.match-equation{gap:5px}.match-symbol{font-size:1.8rem}}
+
+.status{font-weight:800;color:var(--gold)}.footer{text-align:center;color:#8498b2;font-size:.82rem;margin-top:18px}.hidden{display:none!important}
+@media(max-width:620px){.boatboard{grid-template-columns:1fr}.river{flex-direction:row}.bank{min-height:130px}.boat{max-width:130px}.grid{max-width:280px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="eyebrow">MISSION 04 · LOGIC ESCAPE</div>
+ <h1>數學密室逃脫</h1>
+ <p>四道推理挑戰，找出最後的六位數密碼！</p>
+</header>
+<div class="top">
+ <span class="pill" id="progressText">任務進度：0 / 4</span>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <span class="pill" id="timer">⏱ 00:00</span>
+</div>
+<main class="card">
+<section class="stage active" id="intro">
+ <div class="stagehead"><div class="num">GO</div><div><h2>歡迎來到密室</h2><div class="status">小組任務：合作解謎、成功逃脫</div></div></div>
+ <p class="desc">你們被困在一間神祕密室。完成四道關卡，每關會取得一個或多個數字線索，最後輸入六位數密碼即可逃脫。<br><br><b>遊戲規則：</b>每組使用一台電腦；可以討論、嘗試與重來。遇到困難時可按「提示」。請記錄你們的解題想法！</p>
+ <div class="controls"><button class="primary" onclick="startGame()">開始任務</button></div>
+</section>
+
+<section class="stage" id="stage1">
+ <div class="stagehead"><div class="num">01</div><div><h2>安全過河任務</h2><div class="status">取得密碼線索：第 1 位</div></div></div>
+ <p class="desc">農夫要把狼、羊和高麗菜帶到對岸。船一次只能載農夫和一樣物品。農夫不在時，狼不能和羊單獨相處，羊也不能和高麗菜單獨相處。點選物品，再按「划船」移動。</p>
+ <div class="boatboard">
+  <div class="bank"><h3>左岸</h3><div class="tokens" id="leftBank"></div></div>
+  <div class="river"><div class="boat">⛵ 農夫的船<small id="boatText">目前在左岸</small></div><button class="primary" onclick="crossRiver()">划船 →</button></div>
+  <div class="bank"><h3>右岸</h3><div class="tokens" id="rightBank"></div></div>
+ </div>
+ <p class="hint" id="riverHint">先選擇一個要搭船的物品；農夫也可以空船移動。</p>
+ <div class="controls"><button class="secondary" onclick="showHint(1)">提示</button><button class="secondary" onclick="resetRiver()">重新開始本關</button></div>
+ <div class="feedback" id="fb1"></div>
+</section>
+
+<section class="stage" id="stage2">
+ <div class="stagehead"><div class="num">02</div><div><h2>數字規律解碼</h2><div class="status">取得密碼線索：第 2、3 位</div></div></div>
+ <p class="desc">觀察數列的變化，找出下一個數字。這次不只是固定加上同一個數，請仔細比較相鄰數字之間的差距。</p>
+ <div style="text-align:center;background:#17283d;border-radius:16px;padding:22px;margin:14px 0">
+  <div style="color:var(--muted)">數列挑戰</div><div style="font-size:clamp(1.7rem,5vw,2.5rem);font-weight:900;letter-spacing:.12em;margin:12px 0;color:var(--gold)">2、6、12、20、30、？</div>
+  <div style="color:var(--muted)">請選出正確答案</div>
+ </div>
+ <div id="choices2">
+  <button class="choice" onclick="answer2(36,this)">A．36</button><button class="choice" onclick="answer2(40,this)">B．40</button><button class="choice" onclick="answer2(42,this)">C．42</button><button class="choice" onclick="answer2(44,this)">D．44</button>
+ </div>
+ <div class="feedback" id="fb2"></div><div class="controls"><button class="secondary" onclick="showHint(2)">提示</button></div>
+</section>
+
+<section class="stage" id="stage3">
+ <div class="stagehead"><div class="num">03</div><div><h2>燈光邏輯挑戰</h2><div class="status">取得密碼線索：第 4、5 位</div></div></div>
+ <p class="desc">點擊任一格，該格以及上下左右相鄰的燈都會切換亮／暗。請把九盞燈全部熄滅！</p>
+ <div class="grid" id="lights"></div>
+ <p class="hint" style="text-align:center">小技巧：每次點擊都會改變最多五盞燈的狀態。</p>
+ <div class="controls"><button class="secondary" onclick="showHint(3)">提示</button><button class="secondary" onclick="resetLights()">重新開始本關</button></div>
+ <div class="feedback" id="fb3"></div>
+</section>
+
+<section class="stage" id="stage4">
+ <div class="stagehead"><div class="num">04</div><div><h2>數字滑塊：破解最後的排列</h2><div class="status">移動方塊，讓數字回到正確位置</div></div></div>
+ <p class="desc">控制面板上的數字順序被打亂了。請利用空格，<b>每次只能將空格旁邊（上、下、左、右）的數字移進空格</b>，把數字排回正確順序。</p>
+ <div style="background:#17283d;border:1px solid #3b5674;border-radius:16px;padding:16px;max-width:390px;margin:18px auto;text-align:center">
+  <div style="color:var(--cyan);font-weight:800;letter-spacing:.12em;margin-bottom:12px">SLIDING NUMBER PUZZLE</div>
+  <div id="slideBoard" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:300px;margin:0 auto" aria-label="數字滑塊棋盤"></div>
+  <div id="slideMoves" style="color:var(--muted);font-size:.9rem;margin-top:12px">移動步數：0</div>
+  <div style="color:var(--muted);font-size:.85rem;margin-top:8px">目標排列：1、2、3／4、5、6／7、8、空格</div><div style="color:var(--cyan);font-size:.85rem;margin-top:8px">快速操作：也可以使用鍵盤 ← ↑ → ↓，移動空格方向。</div>
+ </div>
+ <div class="feedback" id="fb4"></div>
+ <div class="controls"><button class="secondary" onclick="resetSlidePuzzle()">重新開始</button><button class="secondary" onclick="showHint(4)">提示</button></div>
+ <div id="codeArea" class="hidden" style="text-align:center;background:#17283d;border-radius:16px;padding:18px;margin-top:18px">
+  <div style="font-size:2.5rem">🔐</div><div style="color:var(--cyan);font-weight:800;margin-bottom:6px">排列成功！最後一位線索已解鎖</div><div style="color:var(--muted)">完成 3×3 數字排列後，最後一位線索是 4。輸入六位數密碼，開啟密室大門。</div>
+  <div class="codeinputs"><input id="d1" maxlength="1" inputmode="numeric" aria-label="第一位"><input id="d2" maxlength="1" inputmode="numeric" aria-label="第二位"><input id="d3" maxlength="1" inputmode="numeric" aria-label="第三位"><input id="d4" maxlength="1" inputmode="numeric" aria-label="第四位"><input id="d5" maxlength="1" inputmode="numeric" aria-label="第五位"><input id="d6" maxlength="1" inputmode="numeric" aria-label="第六位"></div>
+  <button class="primary" onclick="checkCode()">確認密碼</button>
+ </div>
+</section>
+
+<section class="stage" id="complete">
+ <div style="text-align:center;padding:20px 0">
+  <div style="font-size:4rem">🏆</div><h2 style="font-size:2rem;color:var(--gold)">恭喜成功逃脫！</h2>
+  <p class="desc">你們完成了所有推理挑戰，成功解開密室！</p>
+  <div style="background:#17283d;border-radius:16px;padding:20px;margin:18px auto;max-width:420px">
+   <div style="color:var(--muted)">本組完成時間</div><div id="finalTime" style="font-size:2.2rem;color:var(--cyan);font-weight:900">00:00</div>
+   <div style="color:var(--muted);margin-top:10px">合作、觀察、推理，就是解謎的關鍵！</div>
+  </div>
+  <button class="primary" onclick="location.reload()">重新挑戰</button>
+ </div>
+</section>
+</main>
+<div class="footer">國三數學延伸活動｜建議兩人一組｜可使用電腦或平板操作</div>
+</div>
+<script>
+let current=0,seconds=0,tick=null,started=false;
+const stages=['intro','stage1','stage2','stage3','stage4','complete'];
+let completed=[false,false,false,false],selected=null,farmer=0,positions={wolf:0,goat:0,cabbage:0},lightState=[];
+let matchSegments=['a','c','d','e','f','g'],matchSelected=null,matchSolved=false;
+function startGame(){if(!started){started=true;tick=setInterval(()=>{seconds++;document.getElementById('timer').textContent='⏱ '+fmt(seconds)},1000)}showStage(1);renderRiver();initLights();initSlidePuzzle()}
+function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function showStage(n){stages.forEach((s,i)=>document.getElementById(s).classList.toggle('active',i===n));current=n;updateProgress()}
+function updateProgress(){let n=completed.filter(Boolean).length;document.getElementById('progressText').textContent=`任務進度：${n} / 4`;document.getElementById('bar').style.width=(n/4*100)+'%'}
+function complete(n){completed[n-1]=true;updateProgress();setTimeout(()=>showStage(n+1),900)}
+function feedback(id,msg,good=false){let el=document.getElementById(id);el.textContent=msg;el.className='feedback show '+(good?'good':'bad')}
+function clearFb(id){let el=document.getElementById(id);el.className='feedback';el.textContent=''}
+function renderRiver(){
+ const names={wolf:'🐺 狼',goat:'🐐 羊',cabbage:'🥬 高麗菜'};
+ ['leftBank','rightBank'].forEach((id,side)=>{let el=document.getElementById(id);el.innerHTML='';Object.keys(positions).forEach(k=>{if(positions[k]===side){let b=document.createElement('button');b.className='token'+(selected===k?' selected':'');b.textContent=names[k];b.onclick=()=>{selected=selected===k?null:k;renderRiver()};el.appendChild(b)}})});
+ document.getElementById('boatText').textContent=farmer===0?'目前在左岸':'目前在右岸';
+ document.getElementById('riverHint').textContent=selected?'已選擇：'+names[selected]+'。按「划船」出發。':'選擇一個物品搭船，或不選物品讓農夫單獨移動。';
+}
+function crossRiver(){
+ let dest=1-farmer;if(selected&&positions[selected]!==farmer){feedback('fb1','這個物品不在農夫所在的岸邊喔！');return}
+ if(selected)positions[selected]=dest;farmer=dest;selected=null;
+ let unsafe=(positions.wolf===positions.goat&&farmer!==positions.wolf)||(positions.goat===positions.cabbage&&farmer!==positions.goat);
+ renderRiver();
+ if(unsafe){feedback('fb1','哎呀！有兩個角色在農夫不在場時不能單獨相處。請重新開始本關，再試一次。');resetRiver(false);return}
+ clearFb('fb1');
+ if(farmer===1&&positions.wolf===1&&positions.goat===1&&positions.cabbage===1){feedback('fb1','太棒了！所有角色都安全抵達對岸。第一位密碼線索是 4。',true);complete(1)}
+}
+function resetRiver(clear=true){farmer=0;positions={wolf:0,goat:0,cabbage:0};selected=null;renderRiver();if(clear)clearFb('fb1')}
+function answer2(v,btn){if(completed[1])return;document.querySelectorAll('#choices2 .choice').forEach(x=>x.classList.remove('correct','wrong'));if(v===42){btn.classList.add('correct');feedback('fb2','答對了！相鄰兩數的差依序是 4、6、8、10，所以下一次增加 12，答案是 42。第二、三位線索是 4、2。',true);complete(2)}else{btn.classList.add('wrong');feedback('fb2','再觀察相鄰兩數的差：這些差距本身也有規律喔！')}}
+let initial=[1,0,1,0,1,0,1,0,1];
+function initLights(){lightState=initial.slice();renderLights()}
+function renderLights(){let g=document.getElementById('lights');g.innerHTML='';lightState.forEach((v,i)=>{let b=document.createElement('button');b.className='cell'+(v?' on':'');b.textContent=v?'✦':' ';b.setAttribute('aria-label',`第${i+1}盞燈${v?'亮':'暗'}`);b.onclick=()=>toggleLight(i);g.appendChild(b)})}
+function toggleLight(i){if(completed[2])return;let r=Math.floor(i/3),c=i%3;[[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([rr,cc])=>{if(rr>=0&&rr<3&&cc>=0&&cc<3){let k=rr*3+cc;lightState[k]=1-lightState[k]}});renderLights();if(lightState.every(x=>x===0)){feedback('fb3','完美！九盞燈全部熄滅。第四、五位線索是 0、9。',true);complete(3)}}
+function resetLights(){lightState=initial.slice();renderLights();clearFb('fb3')}
+function showHint(n){let msgs={1:'提示：羊是關鍵！先把羊送過河，再讓農夫回來。',2:'提示：先算出相鄰兩個數字的差，再觀察這些差距之間的變化。',3:'提示：仔細觀察每次操作後，棋盤上的變化有什麼規律。試著從中央附近開始，找出燈與燈之間的關聯。',4:'提示：先試著整理最上面一排。每次移動前，先確認空格是否與想移動的數字相鄰。'};let id='fb'+n;feedback(id,msgs[n],true)}
+
+const digitSegments={4:['b','c','f','g']};
+function makeDigit(container,segments,interactive){container.innerHTML='';['a','b','c','d','e','f','g'].forEach(seg=>{let el=interactive?document.createElement('button'):document.createElement('span');el.className='seg '+(segments.includes(seg)?'on':'off');el.setAttribute('aria-label',segments.includes(seg)?'火柴棒':'空位');if(interactive){el.type='button';el.dataset.seg=seg;el.onclick=()=>clickMatchSegment(seg)}container.appendChild(el)})}
+function initMatchPuzzle(){makeDigit(document.getElementById('firstDigit'),matchSegments,true);makeDigit(document.getElementById('secondDigit'),digitSegments[4],false);makeDigit(document.getElementById('thirdDigit'),digitSegments[4],false)}
+function resetMatchPuzzle(){if(matchSolved)return;matchSegments=['a','c','d','e','f','g'];matchSelected=null;initMatchPuzzle();document.getElementById('matchInstruction').textContent='選擇一根火柴棒，再選擇新的位置。';clearFb('fb4')}
+function clickMatchSegment(seg){if(matchSolved)return;let active=matchSegments.includes(seg);if(!matchSelected){if(!active){document.getElementById('matchInstruction').textContent='這個位置目前沒有火柴棒，請先選擇一根火柴棒。';return}matchSelected=seg;document.getElementById('matchInstruction').textContent='已選取一根火柴棒，請點選要放置的新位置。'}else{if(seg===matchSelected){matchSelected=null;document.getElementById('matchInstruction').textContent='已取消選取，請重新選擇。'}else if(active){matchSelected=seg;document.getElementById('matchInstruction').textContent='已改選這根火柴棒，請選擇新的位置。'}else{matchSegments=matchSegments.filter(x=>x!==matchSelected);matchSegments.push(seg);matchSelected=null;let target=['a','b','c','d','e','f'];if(target.every(x=>matchSegments.includes(x))&&matchSegments.length===6){matchSolved=true;document.getElementById('matchInstruction').textContent='等式成立！你成功解開火柴棒謎題。';document.getElementById('codeArea').classList.remove('hidden');feedback('fb4','漂亮！移動成功，等式現在成立。最後一位線索是等號右側的數字。',true)}else{document.getElementById('matchInstruction').textContent='這個排列還不能讓等式成立，請再試一次。';matchSegments=['a','c','d','e','f','g'];}}}initMatchPuzzle();if(matchSelected){let el=document.querySelector('#firstDigit [data-seg="'+matchSelected+'"]');if(el)el.classList.add('selected')}}
+
+const slideStart=[1,4,5,8,7,2,0,6,3];
+let slideState=slideStart.slice(),slideCount=0,slideWon=false;
+function initSlidePuzzle(){slideState=slideStart.slice();slideCount=0;slideWon=false;renderSlidePuzzle();document.getElementById('codeArea').classList.add('hidden');clearFb('fb4')}
+function resetSlidePuzzle(){if(slideWon)return;initSlidePuzzle()}
+function renderSlidePuzzle(){
+ const board=document.getElementById('slideBoard');board.innerHTML='';
+ slideState.forEach((v,i)=>{
+  const tile=document.createElement('button');
+  tile.type='button';
+  tile.style.cssText='aspect-ratio:1;border-radius:12px;border:1px solid '+(v?'#6f91b4':'#52677d')+';background:'+(v?'linear-gradient(145deg,#294767,#1b3048)':'rgba(8,18,31,.65)')+';color:'+(v?'#f5f8ff':'#91a6bc')+';font-size:clamp(1.5rem,5vw,2rem);font-weight:900;cursor:'+(v?'pointer':'default')+';box-shadow:'+(v?'0 4px 0 #102237':'inset 0 2px 8px #0005')+';';
+  tile.textContent=v?String(v):'';
+  tile.setAttribute('aria-label',v?'數字 '+v:'空格');
+  if(v)tile.onclick=()=>moveSlideTile(i);
+  board.appendChild(tile);
+ });
+ document.getElementById('slideMoves').textContent='移動步數：'+slideCount;
+}
+function moveSlideTile(i){
+ if(slideWon)return;
+ const z=slideState.indexOf(0),r=Math.floor(i/3),c=i%3,zr=Math.floor(z/3),zc=z%3;
+ if(Math.abs(r-zr)+Math.abs(c-zc)!==1){feedback('fb4','這個數字與空格沒有相鄰，請選擇空格上下左右的數字。');return}
+ [slideState[i],slideState[z]]=[slideState[z],slideState[i]];
+ slideCount++;renderSlidePuzzle();
+ if(slideState.every((v,i)=>v===(i+1)%9)){
+  slideWon=true;
+  feedback('fb4','太棒了！你成功將 1～8 排回正確順序。最後一位線索是 4。',true);
+  document.getElementById('codeArea').classList.remove('hidden');
+ }
+}
+// 鍵盤方向鍵：移動空格，讓操作更快速
+document.addEventListener('keydown',e=>{
+ if(slideWon || !document.getElementById('stage4').classList.contains('active'))return;
+ if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA'))return;
+ const dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+ const d=dirs[e.key];
+ if(!d)return;
+ e.preventDefault();
+ const z=slideState.indexOf(0),r=Math.floor(z/3),c=z%3,nr=r+d[0],nc=c+d[1];
+ if(nr<0||nr>2||nc<0||nc>2)return;
+ moveSlideTile(nr*3+nc);
+});
+function checkCode(){let code=[1,2,3,4,5,6].map(i=>document.getElementById('d'+i).value.trim()).join('');if(code==='442094'){feedback('fb4','密碼正確！密室大門已開啟！',true);clearInterval(tick);document.getElementById('finalTime').textContent=fmt(seconds);completed[3]=true;updateProgress();setTimeout(()=>showStage(5),1000)}else{feedback('fb4','密碼不正確，再檢查各關取得的線索。也可以按提示。')}}
+document.querySelectorAll('.codeinputs input').forEach((el,i,arr)=>{el.addEventListener('input',()=>{el.value=el.value.replace(/[^0-9]/g,'').slice(0,1);if(el.value&&arr[i+1])arr[i+1].focus()});el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&arr[i-1])arr[i-1].focus()})});
+</script>
+</body>
+</html>
