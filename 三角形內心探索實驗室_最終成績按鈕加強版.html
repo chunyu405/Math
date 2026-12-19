@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三角形內心探索實驗室</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#f3f6fb;--ink:#182538;--muted:#5e6e86;--blue:#2457a7;--blue-soft:#eef4ff;
+  --line:#dce4ef;--green:#18794e;--green-bg:#eaf6ef;--red:#b42318;--red-bg:#fef2f2;--card:#ffffff
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.65}
+.wrap{max-width:1000px;margin:auto;padding:18px}
+.hero{background:linear-gradient(135deg,#185a4b,#2b8a6e);color:#fff;padding:28px 24px;border-radius:20px;margin-bottom:18px;box-shadow:0 8px 24px #185a4b24}
+.eyebrow{font-size:12px;letter-spacing:2px;opacity:.85}
+.hero h1{font-size:clamp(25px,5vw,38px);margin:7px 0}
+.hero p{margin:0;opacity:.92}
+.rule-banner{margin-top:14px;background:#ffffff1c;border:1px solid #ffffff38;border-radius:12px;padding:10px 14px;font-size:14px}
+.student{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.student input{max-width:200px;padding:10px 12px;border:0;border-radius:9px;font:inherit;color:var(--ink)}
+.qr-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-shadow:0 3px 12px #20334a0a}
+.qr-box{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;place-items:center;min-width:148px;min-height:148px}
+.qr-controls{flex:1;min-width:240px}
+.qr-controls input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:8px 0}
+.progress-wrap{margin-bottom:18px}
+.progress-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px}
+.progress{height:9px;background:#dfe7f2;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#185a4b,#27865b);transition:.3s}
+.step{scroll-margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 3px 12px #20334a0a}
+.step h2{margin:8px 0 6px;font-size:21px}
+.tag{display:inline-block;background:#e6f4ef;color:#185a4b;border-radius:20px;padding:3px 11px;font-size:12px;font-weight:700}
+.instructions{background:#f7f9fc;border:1px solid #e6edf7;border-radius:12px;padding:14px;margin:12px 0}
+.instructions>b{display:block;margin-bottom:8px;color:#1d3557}
+.tool-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tool-step{display:flex;align-items:flex-start;gap:12px;background:#fff;border:1px solid #e3ebf5;border-radius:10px;padding:10px 12px}
+.tool-icon{flex:0 0 44px;width:44px;height:44px;border-radius:10px;background:#eef7f4;border:1px solid #c3e2d7;display:grid;place-items:center;color:#185a4b}
+.tool-icon svg{width:28px;height:28px;display:block}
+.tool-icon img.ggb-toolbar-img{width:32px;height:32px;object-fit:contain;display:block}
+.inline-ggb-badge img{width:18px;height:18px;object-fit:contain;display:inline-block}
+
+.inline-ggb-badge{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;background:#f4f7fc;border:1px solid #d5e1f2;border-radius:6px;padding:1px 6px;margin:0 2px;font-weight:700;color:#1d3557}
+.inline-ggb-badge svg{width:16px;height:16px;display:inline-block;color:#185a4b}
+.tool-step-text{flex:1;font-size:14.5px}
+.step-num{display:inline-block;background:#185a4b;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:6px}
+.visual{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.diagram{width:176px;max-width:42%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram-caption{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+.applet{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;margin-top:12px}
+.applet-head{padding:12px 14px;background:#eef7f4;border-bottom:1px solid var(--line)}
+.applet iframe{display:block;width:100%;height:min(70vh,620px);min-height:430px;border:0}
+.fallback{padding:10px 14px;background:#fff8e8;color:#704b00;font-size:13px;border-top:1px solid #f2e2ba}
+.q{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.q p.q-title{font-weight:700;margin:12px 0 8px}
+.q p.q-title:first-child{margin-top:0}
+.choices{display:grid;gap:8px}
+.choices label{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:.15s}
+.choices label:hover{border-color:#84c3ae;background:#f4fbf8}
+.choices label:has(input:checked){border-color:#2b8a6e;background:#eef7f4}
+.choices label.locked{cursor:default;opacity:.88}
+.choices label.correct-choice{border-color:var(--green);background:var(--green-bg)}
+.choices label.wrong-choice{border-color:var(--red);background:var(--red-bg)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:10px 18px;background:#185a4b;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn.secondary{background:#e9eef6;color:#26364d}
+.final-next{display:block;width:100%;max-width:520px;margin:14px auto 4px;padding:18px 22px;background:#d97706;color:#fff;font-size:clamp(18px,3vw,23px);font-weight:800;border:3px solid #fbbf24;box-shadow:0 5px 0 #92400e;letter-spacing:.5px}
+.final-next:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{font-weight:700;margin-top:10px;min-height:26px;padding:8px 12px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.good{color:var(--green);background:var(--green-bg);border:1px solid #c3e4cf}
+.feedback.bad{color:var(--red);background:var(--red-bg);border:1px solid #f5c2c0}
+.hidden{display:none}
+.note{color:var(--muted);font-size:13px}
+.final{background:var(--green-bg);border:1px solid #c8e6d2;border-radius:16px;padding:22px;text-align:center}
+.final strong{display:block;font-size:34px;color:var(--green);margin:8px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.stat-box{background:#fff;border:1px solid #cbe2d3;border-radius:12px;padding:12px}
+.stat-box span{display:block;font-size:12px;color:var(--muted)}
+.stat-box b{font-size:20px;color:var(--ink)}
+@media(max-width:600px){
+  .wrap{padding:10px}
+  .step{padding:15px}
+  .applet iframe{min-height:460px;height:66vh}
+  .diagram{width:136px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">GEOMETRY DISCOVERY · INTERACTIVE LAB</div>
+    <h1>三角形內心探索實驗室</h1>
+    <p>先操作 GeoGebra 觀察，再進行作答。本實驗室採<strong>一次性作答（送出後不可重作）</strong>，答錯會扣分，請審慎作答！</p>
+    <div class="rule-banner">
+      挑戰規則：<strong>滿分 100 分</strong>｜<strong>答錯 1 題扣 5 分</strong>（最低 0 分）｜<strong>每關送出後鎖定，不能重新作答</strong>｜完成一關即前往下一關，最後顯示扣分次數與實際成績。
+    </div>
+    <div class="student">
+      <label for="classId"><strong>班級</strong></label>
+      <input id="classId" placeholder="例如：901" maxlength="20" style="max-width:130px">
+      <label for="seatId"><strong>座號</strong></label>
+      <input id="seatId" placeholder="例如：05" maxlength="10" inputmode="numeric" style="max-width:110px">
+      <span id="who" style="font-size:13px;opacity:.92">請先輸入班級和座號再開始作答</span>
+    </div>
+  </header>
+
+  <!-- 學生掃碼進入 QR Code 區 -->
+  <section class="qr-card" aria-label="學生掃描進入 QR Code">
+    <div class="qr-box" id="qrcode"></div>
+    <div class="qr-controls">
+      <span class="tag">學生掃碼進入</span>
+      <h2 style="margin:6px 0 4px;font-size:18px">課堂 QR Code 連結</h2>
+      <p class="note" style="margin:0">將網頁發布到公開網址後，可於下方輸入或確認網址並產生 QR Code 投影給學生掃描。</p>
+      <input id="pageUrlInput" type="url" placeholder="例如：https://你的帳號.github.io/incenter-lab/">
+      <div class="actions" style="margin-top:6px">
+        <button class="btn secondary" type="button" onclick="renderQRCode()">更新 QR Code</button>
+        <button class="btn secondary" type="button" onclick="useCurrentLocation()">帶入目前網址</button>
+      </div>
+      <div id="qrStatus" class="note" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <div>已完成關卡：<b id="count">0／5</b> <span class="note">｜目前扣分次數：<b id="liveDeductions">0</b> 次（扣 <b id="liveDeductPts">0</b> 分）｜目前實際成績：<b id="liveScore">100</b> 分</span></div>
+      <div class="note">滿分 100 分・錯 1 題扣 5 分</div>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+  </div>
+
+  <!-- 任務 1 -->
+  <section class="step" id="s1">
+    <span class="tag">任務 1</span>
+    <h2>找出內心：角平分線的交點</h2>
+    <p>先對照下方 GeoGebra 工具圖示完成操作，再回答本關題目（每關僅能作答一次）。</p>
+    <div class="instructions">
+      <b>GeoGebra 操作步驟（附工具圖示）</b>
+      <ol class="tool-steps">
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAx1JREFUeNrsWo1xqkAQXjOvAEqgA7GCUAIdPEqwA9IBJWgHJBWgFYAVYAfYAe+TzZGDgyfEO4SZu3GiIY7st/vttz9mU1UVrflsLAALwAKwACyAFQA41YdfB0HgeZ62j64Mn7Isfd/v3DQMQ12fbxyAcLZLFBOlRB9EDn7f7/crAHA4HIT1JYItHhljKIri+Vu8GaX++XyunyO2WBzEJMTT8Xh8/hZmAVyvVxGBznnXdQuzAFyXTb+qsVmHCs2QA3Oq0GF9KpRlmeM4atg11gGDlfh2u+12O+RxHMdIhjzPL5fLdrv167P0HEABZvJodPasFILdsB6eNp1jRgBEUXQvV56HOKwPAEsnchcZbNZ2qDDuZUh20jQ1lFtVklSQYM/jmkJ6E5etRxA02w13RFGFjJLK4f1XcHW5sgMGxnEVBJXj/BgNx8P9CILILlqW7MAsRA8ucN0fo/EaV3C9r/WgRchOm9bfD/geEXikBPQy2cGbVVoDAy5OEQB6Xna4oo+yHhxQaQ2GtGltvA5AIpkq6Icfyw4LX4fWADBMa1MA4GO5CfPqM9gYgwYqrUGYEbQ2AgBeF40xfvrNlNiSHRY+ldZAYqiujQTQVKh6GG9sixlDAaPBhw6tceW3tNYPQEyGvuzZ+nHX/o+G1ix8OgbF8efPlOXCX+UvuHJMXTdKEtK4LZxyHgHIczqdNl9fPGP1r1dd91XWD0xkdZsqC1/y/d5+CvH6BMW4mJc87RxQ2tQWrbNMbHhCaUEScwEOgkDWViTMDHOMBGCgTe0IX3u/4DerQi5hsBiTu7w0B6oEHpkDwECb2lvIZGejAqhTC1iEuibCdY8PutSHXQbw/3p8Iy31vLfwwfQmaENJwhsXeV80lX7GN3Pg2FCS8Agh9tV+E7RJGGieVFOTRLRVTr1vZCKXNZJpUxHNrHqdJKkXprKClFP3vlS96DR1qLe2jF9qvNHKz8sAiMzufMuEbuVT+mZkAV+zDs/xiUjiRJCnWEESq5sY8fWH3+jsEmX0P1WiU7anFjL7vxIWgAVgAVgAFoAFYAFYACs+/wQYABUvdqbpkLMDAAAAAElFTkSuQmCC" alt="角平分線工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 1</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAx1JREFUeNrsWo1xqkAQXjOvAEqgA7GCUAIdPEqwA9IBJWgHJBWgFYAVYAfYAe+TzZGDgyfEO4SZu3GiIY7st/vttz9mU1UVrflsLAALwAKwACyAFQA41YdfB0HgeZ62j64Mn7Isfd/v3DQMQ12fbxyAcLZLFBOlRB9EDn7f7/crAHA4HIT1JYItHhljKIri+Vu8GaX++XyunyO2WBzEJMTT8Xh8/hZmAVyvVxGBznnXdQuzAFyXTb+qsVmHCs2QA3Oq0GF9KpRlmeM4atg11gGDlfh2u+12O+RxHMdIhjzPL5fLdrv167P0HEABZvJodPasFILdsB6eNp1jRgBEUXQvV56HOKwPAEsnchcZbNZ2qDDuZUh20jQ1lFtVklSQYM/jmkJ6E5etRxA02w13RFGFjJLK4f1XcHW5sgMGxnEVBJXj/BgNx8P9CILILlqW7MAsRA8ucN0fo/EaV3C9r/WgRchOm9bfD/geEXikBPQy2cGbVVoDAy5OEQB6Xna4oo+yHhxQaQ2GtGltvA5AIpkq6Icfyw4LX4fWADBMa1MA4GO5CfPqM9gYgwYqrUGYEbQ2AgBeF40xfvrNlNiSHRY+ldZAYqiujQTQVKh6GG9sixlDAaPBhw6tceW3tNYPQEyGvuzZ+nHX/o+G1ix8OgbF8efPlOXCX+UvuHJMXTdKEtK4LZxyHgHIczqdNl9fPGP1r1dd91XWD0xkdZsqC1/y/d5+CvH6BMW4mJc87RxQ2tQWrbNMbHhCaUEScwEOgkDWViTMDHOMBGCgTe0IX3u/4DerQi5hsBiTu7w0B6oEHpkDwECb2lvIZGejAqhTC1iEuibCdY8PutSHXQbw/3p8Iy31vLfwwfQmaENJwhsXeV80lX7GN3Pg2FCS8Agh9tV+E7RJGGieVFOTRLRVTr1vZCKXNZJpUxHNrHqdJKkXprKClFP3vlS96DR1qLe2jF9qvNHKz8sAiMzufMuEbuVT+mZkAV+zDs/xiUjiRJCnWEESq5sY8fWH3+jsEmX0P1WiU7anFjL7vxIWgAVgAVgAFoAFYAFYACs+/wQYABUvdqbpkLMDAAAAAElFTkSuQmCC" alt="">角平分線工具</span>
+            ，在三個頂點點一下，畫出三個角的角平分線。
+          </div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAv5JREFUeNrsWotxwjAMFXSAwgaMwAhsABuQDWADugEjBCYAJuCYADZImAA2SB+nxpjwqR0riX0XXy+lDSR+1nvSs0gnyzIKeXRaAC2AFkALoAXgMr7O5/NwOOz1ekHDoCiKkiTJAhwUx/FgMGAY8/n8crkEBoB/LZdLZhGOi8UiPAAYWHtMnUOBmOz3+8AA8IASJpMJw8AL/xlFL/+L5WdhgFGbzSY8AAVG+RwK+nz6eDyiSvgcCjJ5E9KryrNBAmBVcJ5FQDwpeZjGjeTmH4AMRqORD3TC1GEd/kyE7YeVslH76p86iKCyPNdcKnEVLD/TCctQ29RheTj+XGfxp50G3mUnHCvNsLi47taAocBecrl0pRi4ECmfD+a8dDfkeBsWE26DmMhqVE39s9Un9/sJYsAaq/TCGv03tiSyZu4YMHVdo0hxhrQkqbjjluUw6BqFnFR6Ea7E4hhYo3p6KbcDIdnUobikqxAJRIfEFkDXqIt4SDz9qUp5Y7PWNwA3dAsAALCG7rZKHgAXB4BI4FOILkQ/jx0Q0MYkvTQDAGWSFz57/ImeLIDU6Mr2l06nE+XT1cc0B3B3kUKjW0Wb7LvGlpwkgDRND4cDXuyeTh3yNC+PQMqmF7gx1wQQ5/8U9EtiIoZqCzYdQ+VQnFBrjvTa5J7YygIgIDpb8DYuW1V0+6wBmFsAFCmcYtrgBRcv8Z2DBQBMCLXT0Ka/682IE4kMp+5uAbD2HDdZIpGVTXe0AEwkXEeQSPRBo0qIghaAIyn4FQT92wWQjTiuzyqSau/Ruy4Alqqi7zh434OlEQNQ0GgNX/gJqplsuwBS1kMqCHeN1vwVBic39yYxie8wbFOqd1vKmoPQJAARJTQJQAXBJR11m31GYzq97ZbX63XDOzL3mlC68jQcAYzZbIbjarUK9YGn6/Xa7/cRBwTBl7aK1YADwC4nTdPtdhskACXl3W4X8DNzYBGOsDNBRoD3yhBDCRb5AmA8HpdjkUePXZZjkS8RYFMEFnF/23z8CjAAGEG8F5uE35EAAAAASUVORK5CYII=" alt="交點工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 2</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAv5JREFUeNrsWotxwjAMFXSAwgaMwAhsABuQDWADugEjBCYAJuCYADZImAA2SB+nxpjwqR0riX0XXy+lDSR+1nvSs0gnyzIKeXRaAC2AFkALoAXgMr7O5/NwOOz1ekHDoCiKkiTJAhwUx/FgMGAY8/n8crkEBoB/LZdLZhGOi8UiPAAYWHtMnUOBmOz3+8AA8IASJpMJw8AL/xlFL/+L5WdhgFGbzSY8AAVG+RwK+nz6eDyiSvgcCjJ5E9KryrNBAmBVcJ5FQDwpeZjGjeTmH4AMRqORD3TC1GEd/kyE7YeVslH76p86iKCyPNdcKnEVLD/TCctQ29RheTj+XGfxp50G3mUnHCvNsLi47taAocBecrl0pRi4ECmfD+a8dDfkeBsWE26DmMhqVE39s9Un9/sJYsAaq/TCGv03tiSyZu4YMHVdo0hxhrQkqbjjluUw6BqFnFR6Ea7E4hhYo3p6KbcDIdnUobikqxAJRIfEFkDXqIt4SDz9qUp5Y7PWNwA3dAsAALCG7rZKHgAXB4BI4FOILkQ/jx0Q0MYkvTQDAGWSFz57/ImeLIDU6Mr2l06nE+XT1cc0B3B3kUKjW0Wb7LvGlpwkgDRND4cDXuyeTh3yNC+PQMqmF7gx1wQQ5/8U9EtiIoZqCzYdQ+VQnFBrjvTa5J7YygIgIDpb8DYuW1V0+6wBmFsAFCmcYtrgBRcv8Z2DBQBMCLXT0Ka/682IE4kMp+5uAbD2HDdZIpGVTXe0AEwkXEeQSPRBo0qIghaAIyn4FQT92wWQjTiuzyqSau/Ruy4Alqqi7zh434OlEQNQ0GgNX/gJqplsuwBS1kMqCHeN1vwVBic39yYxie8wbFOqd1vKmoPQJAARJTQJQAXBJR11m31GYzq97ZbX63XDOzL3mlC68jQcAYzZbIbjarUK9YGn6/Xa7/cRBwTBl7aK1YADwC4nTdPtdhskACXl3W4X8DNzYBGOsDNBRoD3yhBDCRb5AmA8HpdjkUePXZZjkS8RYFMEFnF/23z8CjAAGEG8F5uE35EAAAAASUVORK5CYII=" alt="">交點工具</span>
+            ，在三條角平分線的交點上點一下，畫出三角平分線的交點，此點即為此三角形的內心。
+          </div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA51JREFUeNrUWj1v2zAQpYLMBrO2DaBsLTLEmVp3Mbdkk4ICmYV+7PoHhX+BM7eD506yp6aT5KXuFi+ZJSQ/QGn/gPtE1o7sRGjU3lHRQZAt2RDuke/uHY8SCypTaiHEIk0Xdm1LUJnnFefxWNg1OgBKFefp1DIAB7NA9rCdneKc5+2cAZjvi5sbMZ+3FkC/bz8MSAE0EQakMQDb2xNZJmifaW8GTBjYZRE1ABMGFllEDcCEQZK0FoCUotstMinyaSsBWK8pGAAoBSVLJpMkSeYWRI22NkzTVJkwuIWjUs4SlRJAnucSMVCYK0SoD1fHheTDQAkgCAKjBSjoMLX6yPWlwE9MACiV2HEc/QmnZek20tGO4Worglitey/0ZREVGUqMNgDIqm4uw+MRA3BdV/u6oQC4zPATEwDKII6iaMmZoY6EXH8p/B6NRi3IQrAwDO+OEV8KogcAi+PY931wpislMmg8HLK2VQTjs6Oo0IIwbElfqKHSmhMA0g4woJ7jUQB+AKsFGuckMAMwS2TOFaaz4O4gMLfrmGfAhDJnu44fAHMY8ANgDgP+GGBu1/HPALOiWQHAGQZWKIQshGTa7YqLi3bOAHW77nI+/3x29u7k5KnjbFtqYZqiCCwySam+XWfZLElm0+n5ePxrORC7WANa2g01pXXNlc3PPP8aRR/D8KXrPhHCHM+lfOv7n4bDK91rshIDy64LVs0iTf/6R4z09yT5NplclvS7p1Sv3z/2/X2wsWS2KGRYBApBEIq1/z20htM/plOcVwyBr6+VeqX9rnqqRQCeVwDA8aeBd0trnK+XawbQGu5isDHku/dBbQ6AkbPJ5FxKM9IrhnSkhNMYaYz3BkMehw5ohiB7fBgM8P3FOq3hdG+9oV3LGGcArIDTZVrvC3EsxCAInnke/O5QtLqIAcBROL1Bazh6GgQY7H3cGQzeHxz8sxpwUWims16Z1rB7aA0AqExBmDhuHoBJfPB7VqrSTOI78rxKWpOX1rWkEeL3ZTSCEEIOV9IImQyDAJIJ4XzILkghyXFsrzNn9Bwu3tVzgLmqu3dE3a7brqvnRzqB1M3WfIubtRhY6fl5aZf3IXpezw4Pi8o0zwVJGq0qU1fFU4d8Y8KU1hijZU3xX1ZVpjIaIrh+aV25S/mmokx9JKU1cRolM9+nesl0SzRidG/XNQSA7u06i0vKDSPqWjc0A4LsJdPmABCFQXMAiMKguRggKq1/CzAAkx1D1JBQi1QAAAAASUVORK5CYII=" alt="垂直線工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 3</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA51JREFUeNrUWj1v2zAQpYLMBrO2DaBsLTLEmVp3Mbdkk4ICmYV+7PoHhX+BM7eD506yp6aT5KXuFi+ZJSQ/QGn/gPtE1o7sRGjU3lHRQZAt2RDuke/uHY8SCypTaiHEIk0Xdm1LUJnnFefxWNg1OgBKFefp1DIAB7NA9rCdneKc5+2cAZjvi5sbMZ+3FkC/bz8MSAE0EQakMQDb2xNZJmifaW8GTBjYZRE1ABMGFllEDcCEQZK0FoCUotstMinyaSsBWK8pGAAoBSVLJpMkSeYWRI22NkzTVJkwuIWjUs4SlRJAnucSMVCYK0SoD1fHheTDQAkgCAKjBSjoMLX6yPWlwE9MACiV2HEc/QmnZek20tGO4Worglitey/0ZREVGUqMNgDIqm4uw+MRA3BdV/u6oQC4zPATEwDKII6iaMmZoY6EXH8p/B6NRi3IQrAwDO+OEV8KogcAi+PY931wpislMmg8HLK2VQTjs6Oo0IIwbElfqKHSmhMA0g4woJ7jUQB+AKsFGuckMAMwS2TOFaaz4O4gMLfrmGfAhDJnu44fAHMY8ANgDgP+GGBu1/HPALOiWQHAGQZWKIQshGTa7YqLi3bOAHW77nI+/3x29u7k5KnjbFtqYZqiCCwySam+XWfZLElm0+n5ePxrORC7WANa2g01pXXNlc3PPP8aRR/D8KXrPhHCHM+lfOv7n4bDK91rshIDy64LVs0iTf/6R4z09yT5NplclvS7p1Sv3z/2/X2wsWS2KGRYBApBEIq1/z20htM/plOcVwyBr6+VeqX9rnqqRQCeVwDA8aeBd0trnK+XawbQGu5isDHku/dBbQ6AkbPJ5FxKM9IrhnSkhNMYaYz3BkMehw5ohiB7fBgM8P3FOq3hdG+9oV3LGGcArIDTZVrvC3EsxCAInnke/O5QtLqIAcBROL1Bazh6GgQY7H3cGQzeHxz8sxpwUWims16Z1rB7aA0AqExBmDhuHoBJfPB7VqrSTOI78rxKWpOX1rWkEeL3ZTSCEEIOV9IImQyDAJIJ4XzILkghyXFsrzNn9Bwu3tVzgLmqu3dE3a7brqvnRzqB1M3WfIubtRhY6fl5aZf3IXpezw4Pi8o0zwVJGq0qU1fFU4d8Y8KU1hijZU3xX1ZVpjIaIrh+aV25S/mmokx9JKU1cRolM9+nesl0SzRidG/XNQSA7u06i0vKDSPqWjc0A4LsJdPmABCFQXMAiMKguRggKq1/CzAAkx1D1JBQi1QAAAAASUVORK5CYII=" alt="">垂直線工具</span>
+            ，分別在內心和要垂直的三角形邊上點一下，然後使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAv5JREFUeNrsWotxwjAMFXSAwgaMwAhsABuQDWADugEjBCYAJuCYADZImAA2SB+nxpjwqR0riX0XXy+lDSR+1nvSs0gnyzIKeXRaAC2AFkALoAXgMr7O5/NwOOz1ekHDoCiKkiTJAhwUx/FgMGAY8/n8crkEBoB/LZdLZhGOi8UiPAAYWHtMnUOBmOz3+8AA8IASJpMJw8AL/xlFL/+L5WdhgFGbzSY8AAVG+RwK+nz6eDyiSvgcCjJ5E9KryrNBAmBVcJ5FQDwpeZjGjeTmH4AMRqORD3TC1GEd/kyE7YeVslH76p86iKCyPNdcKnEVLD/TCctQ29RheTj+XGfxp50G3mUnHCvNsLi47taAocBecrl0pRi4ECmfD+a8dDfkeBsWE26DmMhqVE39s9Un9/sJYsAaq/TCGv03tiSyZu4YMHVdo0hxhrQkqbjjluUw6BqFnFR6Ea7E4hhYo3p6KbcDIdnUobikqxAJRIfEFkDXqIt4SDz9qUp5Y7PWNwA3dAsAALCG7rZKHgAXB4BI4FOILkQ/jx0Q0MYkvTQDAGWSFz57/ImeLIDU6Mr2l06nE+XT1cc0B3B3kUKjW0Wb7LvGlpwkgDRND4cDXuyeTh3yNC+PQMqmF7gx1wQQ5/8U9EtiIoZqCzYdQ+VQnFBrjvTa5J7YygIgIDpb8DYuW1V0+6wBmFsAFCmcYtrgBRcv8Z2DBQBMCLXT0Ka/682IE4kMp+5uAbD2HDdZIpGVTXe0AEwkXEeQSPRBo0qIghaAIyn4FQT92wWQjTiuzyqSau/Ruy4Alqqi7zh434OlEQNQ0GgNX/gJqplsuwBS1kMqCHeN1vwVBic39yYxie8wbFOqd1vKmoPQJAARJTQJQAXBJR11m31GYzq97ZbX63XDOzL3mlC68jQcAYzZbIbjarUK9YGn6/Xa7/cRBwTBl7aK1YADwC4nTdPtdhskACXl3W4X8DNzYBGOsDNBRoD3yhBDCRb5AmA8HpdjkUePXZZjkS8RYFMEFnF/23z8CjAAGEG8F5uE35EAAAAASUVORK5CYII=" alt="">交點工具</span>
+            ，在垂足上點一下。
+          </div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAwJJREFUeNrsWgux6jAQDcwTAA5wABJwAA7gKQAUUBQwKAAHSAAHLQoABeAg79zubaavhW2app/MZIeBluazJ/vNpj0ppXCZ+sJx8gA8AA/AA2iX/tgd7hrT8/l8PB6ZR6PRaDweTyaT6XRqc0ppg47H43w+158UjdHFytSVALxer+12OxgM1Bovl0twdrlc8o3xJx6hAZpRe3REdwzSDgBwo1gHWx+Z/kZojC4KRhVpCLOFV3oMPu73u9nc6KhgYEAzUZQGEIYhLTzMEdfVlRiDYCgSBQ14Pp+hWvv9Xmd8UVZtaMHW67W0ShhQaVTa3AslIwy4t+VAvmEA20IEWCXAIVEzGIS+oGvlHpR4pz18e/J5gX/8BY2qBADWRpKtj3v4pZj7SYp7+lxIkSoBIJ9jXe8/AQhyACQfcIsBwBuQIso6KQEwz3F/pxBpCADWQ8pjxWPyEyUWHP4PYEnRxhAArIfvX4MXwnodY/MNY4H8OFYmVhYAoOWvmK7okwrMaeI9B5dOn06n9/uNQTPBpT4Cr4vF4nA4YF7c4juKIvN0mjLkurW/MPiADcNIzJt/M0TRjWnQZ/ZWhL7dHSMxQMyU2xNTH2wCzSYOgmA4HPZiwgVuSa3LEjHAABDWDQAui9LjJDX4vTYLhYVmIPj0wWBKCh0x3yokhYU5GW+KJrmQMYDE52YCakghqTkAxkL/klRKEoLBgKSQpb1Qd6jA+l1XIfsSWK1W8e9fIVQWEMW36pFVqiOPaNKN9vkIki9x6hB2J0nFDmsfUQVO7apLESVzXDzlt0i1biP1NwlM2c/5ZM75dJrzQrPZDN/YXrQVAWhqYsPwfKDhLWWmGKUTOvo6Tn2z2TS//LvdTit0dKSs8lH7MXWh8LtS2PoYCjG1nfJ6A6XFvO9n8p8uFnczRXwd5elceT19BKFvch064DAbv3NHTGVXp4uHfPUCkK4fs6bVydWD7rQoHH7VICONtl726Emrr11er1dsAm+3W2Ov21gG4N/Y8gA8AA/AA3CM/gkwALMFFzNVmDf0AAAAAElFTkSuQmCC" alt="圓心、一點工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 4</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAwJJREFUeNrsWgux6jAQDcwTAA5wABJwAA7gKQAUUBQwKAAHSAAHLQoABeAg79zubaavhW2app/MZIeBluazJ/vNpj0ppXCZ+sJx8gA8AA/AA2iX/tgd7hrT8/l8PB6ZR6PRaDweTyaT6XRqc0ppg47H43w+158UjdHFytSVALxer+12OxgM1Bovl0twdrlc8o3xJx6hAZpRe3REdwzSDgBwo1gHWx+Z/kZojC4KRhVpCLOFV3oMPu73u9nc6KhgYEAzUZQGEIYhLTzMEdfVlRiDYCgSBQ14Pp+hWvv9Xmd8UVZtaMHW67W0ShhQaVTa3AslIwy4t+VAvmEA20IEWCXAIVEzGIS+oGvlHpR4pz18e/J5gX/8BY2qBADWRpKtj3v4pZj7SYp7+lxIkSoBIJ9jXe8/AQhyACQfcIsBwBuQIso6KQEwz3F/pxBpCADWQ8pjxWPyEyUWHP4PYEnRxhAArIfvX4MXwnodY/MNY4H8OFYmVhYAoOWvmK7okwrMaeI9B5dOn06n9/uNQTPBpT4Cr4vF4nA4YF7c4juKIvN0mjLkurW/MPiADcNIzJt/M0TRjWnQZ/ZWhL7dHSMxQMyU2xNTH2wCzSYOgmA4HPZiwgVuSa3LEjHAABDWDQAui9LjJDX4vTYLhYVmIPj0wWBKCh0x3yokhYU5GW+KJrmQMYDE52YCakghqTkAxkL/klRKEoLBgKSQpb1Qd6jA+l1XIfsSWK1W8e9fIVQWEMW36pFVqiOPaNKN9vkIki9x6hB2J0nFDmsfUQVO7apLESVzXDzlt0i1biP1NwlM2c/5ZM75dJrzQrPZDN/YXrQVAWhqYsPwfKDhLWWmGKUTOvo6Tn2z2TS//LvdTit0dKSs8lH7MXWh8LtS2PoYCjG1nfJ6A6XFvO9n8p8uFnczRXwd5elceT19BKFvch064DAbv3NHTGVXp4uHfPUCkK4fs6bVydWD7rQoHH7VICONtl726Emrr11er1dsAm+3W2Ov21gG4N/Y8gA8AA/AA3CM/gkwALMFFzNVmDf0AAAAAElFTkSuQmCC" alt="">圓心、一點工具</span>
+            ，以內心為圓心，垂足為一點，畫出三角形的內接圓。
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div class="applet">
+      <div class="applet-head">
+        <b>GeoGebra 操作區（任務 1）</b>
+        <p style="margin:5px 0 10px;font-size:13px;color:#43536b">若嵌入區空白或無法載入，可按按鈕另開原教材操作後切回本頁作答。</p>
+        <a class="btn" style="display:inline-block;text-decoration:none" href="https://www.geogebra.org/m/cjrwgeta" target="_blank" rel="noopener">開啟原始 GeoGebra 教材 ↗</a>
+      </div>
+      <iframe src="https://www.geogebra.org/material/iframe/id/cjrwgeta/width/1000/height/650/border/888888/rc/false/ai/false/sdz/true/smb/false" title="GeoGebra 內心操作教材" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe>
+      <div class="fallback">若嵌入畫面受限無法顯示，請使用上方按鈕開啟教材操作後再回到本頁作答。</div>
+    </div>
+    <div class="q">
+      <p class="q-title">1-1　三角形三個內角的角平分線會交於幾個點？</p>
+      <div class="choices">
+        <label><input type="radio" name="q1" value="a">一個點</label>
+        <label><input type="radio" name="q1" value="b">兩個點</label>
+        <label><input type="radio" name="q1" value="c">三個點</label>
+        <label><input type="radio" name="q1" value="d">不一定</label>
+      </div>
+      <p class="q-title">1-2　這個交點稱為什麼？</p>
+      <div class="choices">
+        <label><input type="radio" name="q1b" value="a">重心</label>
+        <label><input type="radio" name="q1b" value="b">外心</label>
+        <label><input type="radio" name="q1b" value="c">內心</label>
+        <label><input type="radio" name="q1b" value="d">垂心</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn1" onclick="submitStage(1)">送出本關答案（僅限一次）</button>
+      </div>
+      <div class="feedback" id="f1"></div>
+    </div>
+  </section>
+
+  <!-- 任務 2 -->
+  <section class="step" id="s2">
+    <span class="tag">任務 2</span>
+    <h2>驗證內心到三邊的距離</h2>
+    <div class="visual">
+      <div class="diagram">
+        <svg viewBox="0 0 200 150">
+          <path d="M25 120 L100 18 L178 120 Z" fill="#eef7f4" stroke="#185a4b" stroke-width="2.5"/>
+          <circle cx="100" cy="86" r="3.5" fill="#d33"/>
+          <path d="M100 86 L100 120 M100 86 L72 56 M100 86 L128 56" stroke="#d33" stroke-dasharray="4 3" stroke-width="1.8"/>
+          <text x="105" y="84" font-size="12">I</text>
+          <text x="97" y="135" font-size="12">D</text>
+          <text x="58" y="54" font-size="12">E</text>
+          <text x="133" y="54" font-size="12">F</text>
+          <text x="14" y="134" font-size="12">A</text>
+          <text x="96" y="13" font-size="12">B</text>
+          <text x="181" y="134" font-size="12">C</text>
+        </svg>
+        <div class="diagram-caption">示意圖：ID、IE、IF（垂直距離）</div>
+      </div>
+      <div style="flex:1;min-width:240px">
+        <p style="margin:0">觀察內心 I 到三角形三邊的垂直距離 ID、IE、IF，並移動頂點測試變化。</p>
+      </div>
+    </div>
+    <div class="instructions">
+      <b>GeoGebra 操作步驟（附工具圖示）</b>
+      <ol class="tool-steps">
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAv5JREFUeNrsWotxwjAMFXSAwgaMwAhsABuQDWADugEjBCYAJuCYADZImAA2SB+nxpjwqR0riX0XXy+lDSR+1nvSs0gnyzIKeXRaAC2AFkALoAXgMr7O5/NwOOz1ekHDoCiKkiTJAhwUx/FgMGAY8/n8crkEBoB/LZdLZhGOi8UiPAAYWHtMnUOBmOz3+8AA8IASJpMJw8AL/xlFL/+L5WdhgFGbzSY8AAVG+RwK+nz6eDyiSvgcCjJ5E9KryrNBAmBVcJ5FQDwpeZjGjeTmH4AMRqORD3TC1GEd/kyE7YeVslH76p86iKCyPNdcKnEVLD/TCctQ29RheTj+XGfxp50G3mUnHCvNsLi47taAocBecrl0pRi4ECmfD+a8dDfkeBsWE26DmMhqVE39s9Un9/sJYsAaq/TCGv03tiSyZu4YMHVdo0hxhrQkqbjjluUw6BqFnFR6Ea7E4hhYo3p6KbcDIdnUobikqxAJRIfEFkDXqIt4SDz9qUp5Y7PWNwA3dAsAALCG7rZKHgAXB4BI4FOILkQ/jx0Q0MYkvTQDAGWSFz57/ImeLIDU6Mr2l06nE+XT1cc0B3B3kUKjW0Wb7LvGlpwkgDRND4cDXuyeTh3yNC+PQMqmF7gx1wQQ5/8U9EtiIoZqCzYdQ+VQnFBrjvTa5J7YygIgIDpb8DYuW1V0+6wBmFsAFCmcYtrgBRcv8Z2DBQBMCLXT0Ka/682IE4kMp+5uAbD2HDdZIpGVTXe0AEwkXEeQSPRBo0qIghaAIyn4FQT92wWQjTiuzyqSau/Ruy4Alqqi7zh434OlEQNQ0GgNX/gJqplsuwBS1kMqCHeN1vwVBic39yYxie8wbFOqd1vKmoPQJAARJTQJQAXBJR11m31GYzq97ZbX63XDOzL3mlC68jQcAYzZbIbjarUK9YGn6/Xa7/cRBwTBl7aK1YADwC4nTdPtdhskACXl3W4X8DNzYBGOsDNBRoD3yhBDCRb5AmA8HpdjkUePXZZjkS8RYFMEFnF/23z8CjAAGEG8F5uE35EAAAAASUVORK5CYII=" alt="交點工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 1</span>在圖形中找到<strong>內心 I</strong> 與三邊的垂足 <strong>D、E、F</strong>。</div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA0lJREFUeNrsWrGx4jAQNXc/IAMqwFQAdHB0YDLCowOoAIgIISSDDjAVQAdABdABdOB7w/7Z2ZOFMR/Zkme8gceWZOk9afW0llyJosgrsv3yCm4lgZJASaAkUBJ4z67X63A4DMNQT2A6nXa73crDcIPH+/1OWePxuNfrLZdL3DQaDRRotVoogKzT6dTv9+ktlDkcDllABxJAR6P1ej0Igu/USNhoNKLEPw+jexSlXE7B+38fxoVx9X1/Mpl0Oh1KvFwukTm73W6oHO1SQ3jkLE8Worb3+z2lHI9HSZKAohakU8pisWAOXA8VQ18Yh67AUwlst1tkowtlNg1FAjKqlCnB1uu1QunHpkDX9ssX58GPiYB8AXQVR6zVanHvlG9hiD93981mM5vNMF+VVkBJKfmlPDebTbsio4VOhrFVBkRD4Hw+24IO7YLIaKHDpELo1wFycXIkNmgWlDEjWZTQew97hh7QSa81JicEDRC4SpFBopzEnCsnsUyhaZNyEmP2szonmBQJxf5byAgxXBAdj1UMCxYnZmRYm14OLwBonYfstxwalEN/wGdwX61W8TifzweDgVJA0Rm56vFKh5SEVqVkwXa73bMCqGe1WiVVETlgzwYZHfFyRXeCAJbbuD6S87x813MBPTmbwiGlDFgmAHmhGYWQEd7C0yaN89gnAPTU6whsldFAYJayEmsEOC5QFhZ0/FuRrGcLPYc3H1ZlgQB9CaH70/uJQwQYfUJ04CgBnqC4GvzgzIkASySu8ou2GASkXJpFnwcBRNeK2BeJgEG5tECAP8CzQ58hAeNymR8BTFPa98sBvXkCUuyNC07mBNDfhB6hfD7oTRKIx8ZFIsCxsak93VwJ5CD2GRKgIwVTsXG2BODciizmJvYGCPA2I8mLlEuL6NMSQDDMex4Uzecs9p8S0O6/ZhEbZ0JAu+/n+37khnkvl6dnm6r5S/5PCCTvMFsR/jcIxE/U4mZL/l8TSHAeOY/NHmgbI8Ayn3DuYFf+XxDgfw600JWzcucIxA+33YSuJwDniR+1I8UFwUlFQHEel6FrCND/HkWBrhLgkzZcsQK4EOe8RyAIgmJBJ/v+2SMMw3a7rf0dxHGrROXP3yWBj+yfAAMAsl/yvEU43sQAAAAASUVORK5CYII=" alt="測量距離工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 2</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA0lJREFUeNrsWrGx4jAQNXc/IAMqwFQAdHB0YDLCowOoAIgIISSDDjAVQAdABdABdOB7w/7Z2ZOFMR/Zkme8gceWZOk9afW0llyJosgrsv3yCm4lgZJASaAkUBJ4z67X63A4DMNQT2A6nXa73crDcIPH+/1OWePxuNfrLZdL3DQaDRRotVoogKzT6dTv9+ktlDkcDllABxJAR6P1ej0Igu/USNhoNKLEPw+jexSlXE7B+38fxoVx9X1/Mpl0Oh1KvFwukTm73W6oHO1SQ3jkLE8Worb3+z2lHI9HSZKAohakU8pisWAOXA8VQ18Yh67AUwlst1tkowtlNg1FAjKqlCnB1uu1QunHpkDX9ssX58GPiYB8AXQVR6zVanHvlG9hiD93981mM5vNMF+VVkBJKfmlPDebTbsio4VOhrFVBkRD4Hw+24IO7YLIaKHDpELo1wFycXIkNmgWlDEjWZTQew97hh7QSa81JicEDRC4SpFBopzEnCsnsUyhaZNyEmP2szonmBQJxf5byAgxXBAdj1UMCxYnZmRYm14OLwBonYfstxwalEN/wGdwX61W8TifzweDgVJA0Rm56vFKh5SEVqVkwXa73bMCqGe1WiVVETlgzwYZHfFyRXeCAJbbuD6S87x813MBPTmbwiGlDFgmAHmhGYWQEd7C0yaN89gnAPTU6whsldFAYJayEmsEOC5QFhZ0/FuRrGcLPYc3H1ZlgQB9CaH70/uJQwQYfUJ04CgBnqC4GvzgzIkASySu8ou2GASkXJpFnwcBRNeK2BeJgEG5tECAP8CzQ58hAeNymR8BTFPa98sBvXkCUuyNC07mBNDfhB6hfD7oTRKIx8ZFIsCxsak93VwJ5CD2GRKgIwVTsXG2BODciizmJvYGCPA2I8mLlEuL6NMSQDDMex4Uzecs9p8S0O6/ZhEbZ0JAu+/n+37khnkvl6dnm6r5S/5PCCTvMFsR/jcIxE/U4mZL/l8TSHAeOY/NHmgbI8Ayn3DuYFf+XxDgfw600JWzcucIxA+33YSuJwDniR+1I8UFwUlFQHEel6FrCND/HkWBrhLgkzZcsQK4EOe8RyAIgmJBJ/v+2SMMw3a7rf0dxHGrROXP3yWBj+yfAAMAsl/yvEU43sQAAAAASUVORK5CYII=" alt="">測量距離工具</span>
+            ，分別測量線段 <strong>ID、IE、IF</strong>（內心到三邊的垂直距離）的長度。
+          </div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="移動工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 3</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="">移動工具</span>
+            ，移動三個頂點的位置，再次比較 ID、IE、IF 是否相等。
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div class="applet">
+      <div class="applet-head">
+        <b>本任務 GeoGebra 操作區（任務 2）</b>
+        <p style="margin:5px 0 10px;font-size:13px;color:#43536b">完成操作後再往下作答；送出後不可修改。</p>
+        <a class="btn" style="display:inline-block;text-decoration:none" href="https://www.geogebra.org/m/cjrwgeta" target="_blank" rel="noopener">開啟原始 GeoGebra 教材 ↗</a>
+      </div>
+      <iframe src="https://www.geogebra.org/material/iframe/id/cjrwgeta/width/1000/height/650/border/888888/rc/false/ai/false/sdz/true/smb/false" title="任務 2：測量三邊距離 GeoGebra 操作區" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen loading="lazy"></iframe>
+      <div class="fallback">完成本關操作後，請直接往下回答題目。</div>
+    </div>
+    <div class="q">
+      <p class="q-title">2-1　比較 ID、IE、IF（內心到三邊的距離），會發現什麼？</p>
+      <div class="choices">
+        <label><input type="radio" name="q2" value="a">三個距離相等</label>
+        <label><input type="radio" name="q2" value="b">ID 最長</label>
+        <label><input type="radio" name="q2" value="c">三個距離都不相等</label>
+      </div>
+      <p class="q-title">2-2　請完成等式：</p>
+      <div class="choices">
+        <label><input type="radio" name="q2b" value="a">ID＝IE＝IF</label>
+        <label><input type="radio" name="q2b" value="b">IA＝IB＝IC</label>
+        <label><input type="radio" name="q2b" value="c">ID＋IE＝IF</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn2" onclick="submitStage(2)">送出本關答案（僅限一次）</button>
+      </div>
+      <div class="feedback" id="f2"></div>
+    </div>
+  </section>
+
+  <!-- 任務 3 -->
+  <section class="step" id="s3">
+    <span class="tag">任務 3</span>
+    <h2>內切圓的圓心</h2>
+    <div class="visual">
+      <div class="diagram">
+        <svg viewBox="0 0 200 160">
+          <path d="M25 128 L100 18 L175 128 Z" fill="none" stroke="#185a4b" stroke-width="2.5"/>
+          <circle cx="100" cy="91" r="37" fill="#e6f4ef" stroke="#2b8a6e" stroke-width="2.5"/>
+          <circle cx="100" cy="91" r="3.5" fill="#d33"/>
+          <path d="M100 91 L100 128" stroke="#d33" stroke-width="2"/>
+          <text x="105" y="88" font-size="12">I</text>
+          <text x="97" y="143" font-size="12">D</text>
+          <text x="12" y="138" font-size="12">A</text>
+          <text x="97" y="13" font-size="12">B</text>
+          <text x="179" y="138" font-size="12">C</text>
+        </svg>
+        <div class="diagram-caption">以 I 為圓心的內切圓</div>
+      </div>
+      <div style="flex:1;min-width:240px">
+        <p style="margin:0">以內心 I 為圓心、到三邊的距離 ID 為半徑畫圓，觀察圓與三角形三邊的關係。</p>
+      </div>
+    </div>
+    <div class="instructions">
+      <b>GeoGebra 操作步驟（附工具圖示）</b>
+      <ol class="tool-steps">
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAwJJREFUeNrsWgux6jAQDcwTAA5wABJwAA7gKQAUUBQwKAAHSAAHLQoABeAg79zubaavhW2app/MZIeBluazJ/vNpj0ppXCZ+sJx8gA8AA/AA2iX/tgd7hrT8/l8PB6ZR6PRaDweTyaT6XRqc0ppg47H43w+158UjdHFytSVALxer+12OxgM1Bovl0twdrlc8o3xJx6hAZpRe3REdwzSDgBwo1gHWx+Z/kZojC4KRhVpCLOFV3oMPu73u9nc6KhgYEAzUZQGEIYhLTzMEdfVlRiDYCgSBQ14Pp+hWvv9Xmd8UVZtaMHW67W0ShhQaVTa3AslIwy4t+VAvmEA20IEWCXAIVEzGIS+oGvlHpR4pz18e/J5gX/8BY2qBADWRpKtj3v4pZj7SYp7+lxIkSoBIJ9jXe8/AQhyACQfcIsBwBuQIso6KQEwz3F/pxBpCADWQ8pjxWPyEyUWHP4PYEnRxhAArIfvX4MXwnodY/MNY4H8OFYmVhYAoOWvmK7okwrMaeI9B5dOn06n9/uNQTPBpT4Cr4vF4nA4YF7c4juKIvN0mjLkurW/MPiADcNIzJt/M0TRjWnQZ/ZWhL7dHSMxQMyU2xNTH2wCzSYOgmA4HPZiwgVuSa3LEjHAABDWDQAui9LjJDX4vTYLhYVmIPj0wWBKCh0x3yokhYU5GW+KJrmQMYDE52YCakghqTkAxkL/klRKEoLBgKSQpb1Qd6jA+l1XIfsSWK1W8e9fIVQWEMW36pFVqiOPaNKN9vkIki9x6hB2J0nFDmsfUQVO7apLESVzXDzlt0i1biP1NwlM2c/5ZM75dJrzQrPZDN/YXrQVAWhqYsPwfKDhLWWmGKUTOvo6Tn2z2TS//LvdTit0dKSs8lH7MXWh8LtS2PoYCjG1nfJ6A6XFvO9n8p8uFnczRXwd5elceT19BKFvch064DAbv3NHTGVXp4uHfPUCkK4fs6bVydWD7rQoHH7VICONtl726Emrr11er1dsAm+3W2Ov21gG4N/Y8gA8AA/AA3CM/gkwALMFFzNVmDf0AAAAAElFTkSuQmCC" alt="圓心、一點工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 1</span>選擇
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAwJJREFUeNrsWgux6jAQDcwTAA5wABJwAA7gKQAUUBQwKAAHSAAHLQoABeAg79zubaavhW2app/MZIeBluazJ/vNpj0ppXCZ+sJx8gA8AA/AA2iX/tgd7hrT8/l8PB6ZR6PRaDweTyaT6XRqc0ppg47H43w+158UjdHFytSVALxer+12OxgM1Bovl0twdrlc8o3xJx6hAZpRe3REdwzSDgBwo1gHWx+Z/kZojC4KRhVpCLOFV3oMPu73u9nc6KhgYEAzUZQGEIYhLTzMEdfVlRiDYCgSBQ14Pp+hWvv9Xmd8UVZtaMHW67W0ShhQaVTa3AslIwy4t+VAvmEA20IEWCXAIVEzGIS+oGvlHpR4pz18e/J5gX/8BY2qBADWRpKtj3v4pZj7SYp7+lxIkSoBIJ9jXe8/AQhyACQfcIsBwBuQIso6KQEwz3F/pxBpCADWQ8pjxWPyEyUWHP4PYEnRxhAArIfvX4MXwnodY/MNY4H8OFYmVhYAoOWvmK7okwrMaeI9B5dOn06n9/uNQTPBpT4Cr4vF4nA4YF7c4juKIvN0mjLkurW/MPiADcNIzJt/M0TRjWnQZ/ZWhL7dHSMxQMyU2xNTH2wCzSYOgmA4HPZiwgVuSa3LEjHAABDWDQAui9LjJDX4vTYLhYVmIPj0wWBKCh0x3yokhYU5GW+KJrmQMYDE52YCakghqTkAxkL/klRKEoLBgKSQpb1Qd6jA+l1XIfsSWK1W8e9fIVQWEMW36pFVqiOPaNKN9vkIki9x6hB2J0nFDmsfUQVO7apLESVzXDzlt0i1biP1NwlM2c/5ZM75dJrzQrPZDN/YXrQVAWhqYsPwfKDhLWWmGKUTOvo6Tn2z2TS//LvdTit0dKSs8lH7MXWh8LtS2PoYCjG1nfJ6A6XFvO9n8p8uFnczRXwd5elceT19BKFvch064DAbv3NHTGVXp4uHfPUCkK4fs6bVydWD7rQoHH7VICONtl726Emrr11er1dsAm+3W2Ov21gG4N/Y8gA8AA/AA3CM/gkwALMFFzNVmDf0AAAAAElFTkSuQmCC" alt="">圓心、一點工具</span>
+            ，先點內心 <strong>I</strong>，再點任一邊的垂足 <strong>D</strong>。
+          </div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAwJJREFUeNrsWgux6jAQDcwTAA5wABJwAA7gKQAUUBQwKAAHSAAHLQoABeAg79zubaavhW2app/MZIeBluazJ/vNpj0ppXCZ+sJx8gA8AA/AA2iX/tgd7hrT8/l8PB6ZR6PRaDweTyaT6XRqc0ppg47H43w+158UjdHFytSVALxer+12OxgM1Bovl0twdrlc8o3xJx6hAZpRe3REdwzSDgBwo1gHWx+Z/kZojC4KRhVpCLOFV3oMPu73u9nc6KhgYEAzUZQGEIYhLTzMEdfVlRiDYCgSBQ14Pp+hWvv9Xmd8UVZtaMHW67W0ShhQaVTa3AslIwy4t+VAvmEA20IEWCXAIVEzGIS+oGvlHpR4pz18e/J5gX/8BY2qBADWRpKtj3v4pZj7SYp7+lxIkSoBIJ9jXe8/AQhyACQfcIsBwBuQIso6KQEwz3F/pxBpCADWQ8pjxWPyEyUWHP4PYEnRxhAArIfvX4MXwnodY/MNY4H8OFYmVhYAoOWvmK7okwrMaeI9B5dOn06n9/uNQTPBpT4Cr4vF4nA4YF7c4juKIvN0mjLkurW/MPiADcNIzJt/M0TRjWnQZ/ZWhL7dHSMxQMyU2xNTH2wCzSYOgmA4HPZiwgVuSa3LEjHAABDWDQAui9LjJDX4vTYLhYVmIPj0wWBKCh0x3yokhYU5GW+KJrmQMYDE52YCakghqTkAxkL/klRKEoLBgKSQpb1Qd6jA+l1XIfsSWK1W8e9fIVQWEMW36pFVqiOPaNKN9vkIki9x6hB2J0nFDmsfUQVO7apLESVzXDzlt0i1biP1NwlM2c/5ZM75dJrzQrPZDN/YXrQVAWhqYsPwfKDhLWWmGKUTOvo6Tn2z2TS//LvdTit0dKSs8lH7MXWh8LtS2PoYCjG1nfJ6A6XFvO9n8p8uFnczRXwd5elceT19BKFvch064DAbv3NHTGVXp4uHfPUCkK4fs6bVydWD7rQoHH7VICONtl726Emrr11er1dsAm+3W2Ov21gG4N/Y8gA8AA/AA3CM/gkwALMFFzNVmDf0AAAAAElFTkSuQmCC" alt="內切圓觀察">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 2</span>觀察畫出的圓是否同時與 <strong>AB、BC、AC</strong> 三條邊相切（各交於一點）。</div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="移動工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 3</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="">移動工具</span>
+            ，調整頂點位置，確認這個圓仍與三角形的三邊相切。
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div class="applet">
+      <div class="applet-head">
+        <b>本任務 GeoGebra 操作區（任務 3）</b>
+        <p style="margin:5px 0 10px;font-size:13px;color:#43536b">完成操作後再往下作答；送出後不可修改。</p>
+        <a class="btn" style="display:inline-block;text-decoration:none" href="https://www.geogebra.org/m/cjrwgeta" target="_blank" rel="noopener">開啟原始 GeoGebra 教材 ↗</a>
+      </div>
+      <iframe src="https://www.geogebra.org/material/iframe/id/cjrwgeta/width/1000/height/650/border/888888/rc/false/ai/false/sdz/true/smb/false" title="任務 3：畫出內切圓 GeoGebra 操作區" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen loading="lazy"></iframe>
+      <div class="fallback">完成本關操作後，請直接往下回答題目。</div>
+    </div>
+    <div class="q">
+      <p class="q-title">3-1　以 I 為圓心、ID 為半徑畫圓，圓會與三角形的哪些邊相切？（複選）</p>
+      <div class="choices">
+        <label><input type="checkbox" name="q3" value="a">AB 邊</label>
+        <label><input type="checkbox" name="q3" value="b">BC 邊</label>
+        <label><input type="checkbox" name="q3" value="c">AC 邊</label>
+        <label><input type="checkbox" name="q3" value="d">只與一邊相切</label>
+      </div>
+      <p class="q-title">3-2　這個圓稱為三角形的什麼圓？</p>
+      <div class="choices">
+        <label><input type="radio" name="q3b" value="a">內切圓</label>
+        <label><input type="radio" name="q3b" value="b">外接圓</label>
+        <label><input type="radio" name="q3b" value="c">旁切圓</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn3" onclick="submitStage(3)">送出本關答案（僅限一次）</button>
+      </div>
+      <div class="feedback" id="f3"></div>
+    </div>
+  </section>
+
+  <!-- 任務 4 -->
+  <section class="step" id="s4">
+    <span class="tag">任務 4</span>
+    <h2>改變三角形，觀察內心的位置</h2>
+    <p>請使用下方 GeoGebra 操作區，操作頂點改變三角形，並<strong>自行觀察</strong>內心 I 的位置變化。</p>
+    <div class="instructions">
+      <b>GeoGebra 操作步驟（附工具圖示・請自行觀察）</b>
+      <ol class="tool-steps">
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="移動工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 1</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="">移動工具</span>
+            ，將三角形調整成<strong>銳角三角形</strong>（三個內角都小於 90°），觀察內心位置。
+          </div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="移動工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 2</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="">移動工具</span>
+            ，將三角形調整成<strong>直角三角形</strong>（其中一個角等於 90°），觀察內心位置。
+          </div>
+        </li>
+        <li class="tool-step">
+          <div class="tool-icon" aria-hidden="true">
+            <img class="ggb-toolbar-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="移動工具">
+          </div>
+          <div class="tool-step-text"><span class="step-num">步驟 3</span>使用
+            <span class="inline-ggb-badge"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAkNJREFUeNrsmuGNgkAQhfVyBVACJdiBlKAdSAdagXYAHUgHlmCoQDrgOtAOuBdfsuEAOcPuDk6y88OsSMx8vNm3OxuWTdMsNMfXQnkEgAAQAAJAAJgP4PF46AbYbrdFUeguoTRN8zzXPQcOhwMwFAPEcYxCQjnNMyUai0iSBP9wv99XqxUG+MS4kQ0HABgg781mg3EURbfbTQ0AigcZm6+73Y4M1+tVBwDShQjtK1mWsTLP57NKAARSJ8PxeFQJgMA0QCHhVxSVSgAyYIbwBq/W5AuA1iRgrx4BZOzVL4CAvUoAeLVXIQDaK63Jrb3KAXiyV1EAMri1JmmAjr3Wda0PgAzGmiztdR6Ajr1eLpfJf/It3D/9PAODsiyx10AVVVWFbg4eRR7RjuwdBVAhyTP+7UunLXPeFcAz5lOPn4Er6/WaGZvd3mw98SsF9vt92yK5DHvaWk8HQG0MpsVSPp1Obc/h+mVvmi4BULKdRBH4SmGRcVsEXvchgksANpNInWUtI4Kz0+miKNI05Z6ZJHmem6MuXMfE4G2fcrDVVsA8e7OsvpoJndL6iBLqZ49AqbyaCZ+ynSYAt2WDWxoZEWwBGIMbMhkRHACMdIkCItgCjPe4gyLQjlyJYLUSv9Oh90UYpJqnH3gnBtMllRMRvAP4FkECYEQE+2MiCYAREdAS6ADoi2DOuSxFEAJoi4CM2YuxH5rzVGKCCCaQupOzXjkAI4Kr1BnLRvCtRXb3tl383xAFCO8LBYAAEAACQABwHb8CDAA/FophTmRQ6AAAAABJRU5ErkJggg==" alt="">移動工具</span>
+            ，將三角形調整成<strong>鈍角三角形</strong>（其中一個角大於 90°），觀察內心位置。
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div class="applet">
+      <div class="applet-head">
+        <b>本任務 GeoGebra 操作區（任務 4）</b>
+        <p style="margin:5px 0 10px;font-size:13px;color:#43536b">完成觀察後再往下作答；送出後不可修改。</p>
+        <a class="btn" style="display:inline-block;text-decoration:none" href="https://www.geogebra.org/m/cjrwgeta" target="_blank" rel="noopener">開啟原始 GeoGebra 教材 ↗</a>
+      </div>
+      <iframe src="https://www.geogebra.org/material/iframe/id/cjrwgeta/width/1000/height/650/border/888888/rc/false/ai/false/sdz/true/smb/false" title="任務 4：比較三種三角形內心位置 GeoGebra 操作區" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen loading="lazy"></iframe>
+      <div class="fallback">完成觀察後，請直接往下回答題目。</div>
+    </div>
+    <div class="q">
+      <p class="q-title">4-1　請選出三種三角形的內心位置。</p>
+      <p class="q-title">銳角三角形</p>
+      <div class="choices">
+        <label><input type="radio" name="q4a" value="in">三角形內部</label>
+        <label><input type="radio" name="q4a" value="mid">斜邊中點</label>
+        <label><input type="radio" name="q4a" value="out">三角形外部</label>
+      </div>
+      <p class="q-title">直角三角形</p>
+      <div class="choices">
+        <label><input type="radio" name="q4b" value="in">三角形內部</label>
+        <label><input type="radio" name="q4b" value="mid">斜邊中點</label>
+        <label><input type="radio" name="q4b" value="out">三角形外部</label>
+      </div>
+      <p class="q-title">鈍角三角形</p>
+      <div class="choices">
+        <label><input type="radio" name="q4c" value="in">三角形內部</label>
+        <label><input type="radio" name="q4c" value="mid">斜邊中點</label>
+        <label><input type="radio" name="q4c" value="out">三角形外部</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn4" onclick="submitStage(4)">送出本關答案（僅限一次）</button>
+      </div>
+      <div class="feedback" id="f4"></div>
+    </div>
+  </section>
+
+  <!-- 任務 5 -->
+  <section class="step" id="s5">
+    <span class="tag">任務 5</span>
+    <h2>終極概念挑戰</h2>
+    <p>請綜合回顧內心的定義、等距性質與內切圓，再選出所有正確敘述（每關僅能作答一次）。</p>
+    <div class="q">
+      <p class="q-title">5-1　關於三角形內心，下列哪些敘述正確？（複選）</p>
+      <div class="choices">
+        <label><input type="checkbox" name="q5" value="a">A. 內心是三角形三條角平分線的交點。</label>
+        <label><input type="checkbox" name="q5" value="b">B. 內心到三角形三邊的距離相等。</label>
+        <label><input type="checkbox" name="q5" value="c">C. 內心到三個頂點的距離相等。</label>
+        <label><input type="checkbox" name="q5" value="d">D. 內心是三角形內切圓的圓心。</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn5" onclick="submitStage(5)">送出最後挑戰（僅限一次）</button>
+      </div>
+      <div class="feedback" id="f5"></div>
+    </div>
+  </section>
+
+  <!-- 後台成績自動彙整設定（教師用，可折疊或預設隱藏） -->
+  <section class="step" id="sheetConfig" style="border-style:dashed">
+    <span class="tag">後台自動彙整（Google 試算表）</span>
+    <h2 style="font-size:18px">成績自動回傳設定（Apps Script Web App URL）</h2>
+    <p class="note" style="margin:0 0 8px">學生完成第 5 關後，系統會自動將班級、座號、各關答錯數、扣分次數與實際成績彙整成<strong>一列</strong>送往下方網址。若留空則僅顯示本機成績單。</p>
+    <input id="appsScriptUrl" type="url" value="https://script.google.com/macros/s/AKfycbz9NojdpU2hseI6NxO-dGoynEAPZMt_reZVx0EW9L9-AYeLxLQHdTMCOtu66J9y48sP/exec" placeholder="貼上 Google Apps Script 部署後的 Web App 網址（https://script.google.com/macros/s/.../exec）" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit">
+    <div class="actions" style="margin-top:8px">
+      <button type="button" class="btn secondary" onclick="saveAppsScriptUrl()">儲存網址</button>
+      <button type="button" class="btn secondary" onclick="testAppsScriptPayload()">測試送出範例資料</button>
+    </div>
+    <div id="syncStatus" class="note" style="margin-top:8px"></div>
+  </section>
+
+  <!-- 成績結算區 -->
+  <section class="step hidden" id="result">
+    <div class="final">
+      <h2>挑戰完成！內心探索成績單</h2>
+      <p id="resultName" style="margin:4px 0"></p>
+      <strong id="score">100 分</strong>
+      <p style="margin:4px 0;color:#18794e">滿分 100 分｜答錯 1 題扣 5 分（最低 0 分）｜每關僅能作答一次</p>
+      <p id="resultSyncMsg" class="note" style="margin:6px 0"></p>
+      <div class="stats-grid">
+        <div class="stat-box"><span>累計扣分次數</span><b id="finalDeductCount">0 次</b></div>
+        <div class="stat-box"><span>累計扣分分數</span><b id="finalDeductPoints">0 分</b></div>
+        <div class="stat-box"><span>實際成績</span><b id="finalActualScore">100 分</b></div>
+      </div>
+      <button class="btn secondary" onclick="location.reload()">重新開始新一次挑戰</button>
+    </div>
+  </section>
+
+  <p class="note">系統提醒：本實驗室滿分 100 分，每錯 1 題扣 5 分（最低 0 分），採一次性作答鎖定機制；若瀏覽器暫時阻擋 GeoGebra 嵌入，可使用各關「開啟 GeoGebra 幾何畫板」連結操作後切回作答。</p>
+</main>
+
+<script>
+let qrInstance = null;
+function renderQRCode(customUrl) {
+  const input = document.getElementById('pageUrlInput');
+  const status = document.getElementById('qrStatus');
+  const box = document.getElementById('qrcode');
+  const target = (customUrl || input.value || window.location.href || '').trim();
+  if (!target) return;
+  input.value = target;
+  box.innerHTML = '';
+  if (typeof QRCode === 'undefined') {
+    status.textContent = '目前離線或無法載入 QR 套件，請使用線上 QR Code 產生器貼上網址：' + target;
+    return;
+  }
+  qrInstance = new QRCode(box, {
+    text: target,
+    width: 128,
+    height: 128,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+  if (target.startsWith('file://')) {
+    status.textContent = '提醒：目前為本機檔案網址（file://），學生手機無法直接掃描本機路徑；請先上傳至 GitHub Pages 或 Netlify 取得 https:// 網址後再更新 QR Code。';
+  } else {
+    status.textContent = '已產生 QR Code，學生掃描後可直接開啟：' + target;
+  }
+}
+function useCurrentLocation() {
+  renderQRCode(window.location.href);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  renderQRCode(window.location.href);
+  updateTopBar();
+  try {
+    const saved = localStorage.getItem(APPS_SCRIPT_STORAGE_KEY);
+    const inp = document.getElementById('appsScriptUrl');
+    if (saved && inp) inp.value = saved;
+  } catch (e) {}
+});
+
+const submittedStages = new Set();
+let totalDeductionCount = 0;
+
+const stageConfig = {
+  1: {
+    questions: [
+      { name: 'q1',  answer: 'a' },
+      { name: 'q1b', answer: 'c' }
+    ]
+  },
+  2: {
+    questions: [
+      { name: 'q2',  answer: 'a' },
+      { name: 'q2b', answer: 'a' }
+    ]
+  },
+  3: {
+    questions: [
+      { name: 'q3',  answer: ['a','b','c'] },
+      { name: 'q3b', answer: 'a' }
+    ]
+  },
+  4: {
+    questions: [
+      { name: 'q4a', answer: 'in' },
+      { name: 'q4b', answer: 'in' },
+      { name: 'q4c', answer: 'in' }
+    ]
+  },
+  5: {
+    questions: [
+      { name: 'q5',  answer: ['a','b','d'] }
+    ]
+  }
+};
+
+function getSelected(name) {
+  return [...document.querySelectorAll(`[name="${name}"]:checked`)].map(el => el.value);
+}
+
+function isQuestionCorrect(name, answer) {
+  const got = getSelected(name);
+  if (Array.isArray(answer)) {
+    return got.length === answer.length && answer.every(v => got.includes(v));
+  }
+  return got.length === 1 && got[0] === answer;
+}
+
+function lockStageInputs(stageNum, questions) {
+  questions.forEach(q => {
+    const inputs = [...document.querySelectorAll(`[name="${q.name}"]`)];
+    inputs.forEach(inp => {
+      inp.disabled = true;
+      const label = inp.closest('label');
+      if (!label) return;
+      label.classList.add('locked');
+
+      const rightSet = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const isRightOption = rightSet.includes(inp.value);
+      if (inp.checked && isRightOption) {
+        label.classList.add('correct-choice');
+      } else if (inp.checked && !isRightOption) {
+        label.classList.add('wrong-choice');
+      } else if (!inp.checked && isRightOption) {
+        label.classList.add('correct-choice');
+      }
+    });
+  });
+  const btn = document.getElementById('btn' + stageNum);
+  if (btn) btn.disabled = true;
+}
+
+function getActualScore() {
+  return Math.max(0, 100 - totalDeductionCount * 5);
+}
+
+function updateTopBar() {
+  const count = submittedStages.size;
+  const deductPts = totalDeductionCount * 5;
+  const actual = getActualScore();
+  document.getElementById('count').textContent = `${count}／5`;
+  document.getElementById('bar').style.width = `${count * 20}%`;
+  document.getElementById('liveDeductions').textContent = totalDeductionCount;
+  document.getElementById('liveDeductPts').textContent = deductPts;
+  document.getElementById('liveScore').textContent = actual;
+}
+
+function submitStage(stageNum) {
+  if (submittedStages.has(stageNum)) return;
+
+  const classInput = document.getElementById('classId');
+  const seatInput = document.getElementById('seatId');
+  const whoEl = document.getElementById('who');
+  if (!classInput.value.trim() || !seatInput.value.trim()) {
+    whoEl.textContent = '請先輸入班級和座號再送出答案！';
+    (!classInput.value.trim() ? classInput : seatInput).focus();
+    return;
+  }
+
+  const cfg = stageConfig[stageNum];
+  const unanswered = cfg.questions.some(q => getSelected(q.name).length === 0);
+  const fb = document.getElementById('f' + stageNum);
+  if (unanswered) {
+    fb.textContent = '本關尚有題目未作答，請先完成作答再送出（送出後即鎖定無法重作）。';
+    fb.className = 'feedback bad show';
+    return;
+  }
+
+  submittedStages.add(stageNum);
+  classInput.disabled = true;
+  seatInput.disabled = true;
+  whoEl.textContent = `作答中：${classInput.value.trim()} 班 ${seatInput.value.trim()} 號（資料已鎖定）`;
+
+  let stageWrongCount = 0;
+  cfg.questions.forEach(q => {
+    if (!isQuestionCorrect(q.name, q.answer)) {
+      stageWrongCount += 1;
+      totalDeductionCount += 1;
+    }
+  });
+
+  stageWrongCounts[stageNum] = stageWrongCount;
+  lockStageInputs(stageNum, cfg.questions);
+  updateTopBar();
+
+  const stageDeduct = stageWrongCount * 5;
+  const totalQ = cfg.questions.length;
+  const rightQ = totalQ - stageWrongCount;
+  const nextAction = stageNum === 5
+    ? `<div style="margin-top:14px;padding:14px;background:#fff8e8;border:2px solid #e5a000;border-radius:12px;color:#704b00;font-weight:700">🎉 恭喜完成全部五關！<br>請點擊下方醒目的按鈕，查看最終成績並完成紀錄回傳。</div><br><button type="button" class="btn final-next" onclick="goNextStage(${stageNum})">🎉 查看我的最終成績</button>`
+    : `<br><button type="button" class="btn secondary" style="margin-top:8px" onclick="goNextStage(${stageNum})">前往下一關 →</button>`;
+  if (stageWrongCount === 0) {
+    fb.innerHTML = `✅ 本關全對（${rightQ}/${totalQ} 題正確，扣 0 分）。本關已鎖定，無法重作。${nextAction}`;
+    fb.className = 'feedback good show';
+  } else {
+    fb.innerHTML = `❌ 本關送出完成：答對 ${rightQ}/${totalQ} 題、答錯 ${stageWrongCount} 題，扣 ${stageDeduct} 分（已標示正確與錯誤選項）。本關已鎖定，無法重作。${nextAction}`;
+    fb.className = 'feedback bad show';
+  }
+
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function goNextStage(stageNum) {
+  if (stageNum < 5) {
+    const nextEl = document.getElementById('s' + (stageNum + 1));
+    if (nextEl) nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    const className = document.getElementById('classId').value.trim();
+    const seatNumber = document.getElementById('seatId').value.trim();
+    const actualScore = getActualScore();
+    const totalDeductPts = totalDeductionCount * 5;
+    const resSec = document.getElementById('result');
+    resSec.classList.remove('hidden');
+    document.getElementById('score').textContent = `${actualScore} 分`;
+    document.getElementById('resultName').textContent = `班級：${className}　座號：${seatNumber}`;
+    document.getElementById('finalDeductCount').textContent = `${totalDeductionCount} 次`;
+    document.getElementById('finalDeductPoints').textContent = `${totalDeductPts} 分`;
+    document.getElementById('finalActualScore').textContent = `${actualScore} 分`;
+    sendResultToSheet(buildResultPayload(className, seatNumber));
+    setTimeout(() => {
+      resSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 350);
+  }
+}
+
+const stageWrongCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+const APPS_SCRIPT_STORAGE_KEY = 'incenter_lab_apps_script_url';
+
+function getAppsScriptUrl() {
+  const inp = document.getElementById('appsScriptUrl');
+  const fromInput = inp ? inp.value.trim() : '';
+  if (fromInput) return fromInput;
+  try {
+    return (localStorage.getItem(APPS_SCRIPT_STORAGE_KEY) || '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+function saveAppsScriptUrl() {
+  const inp = document.getElementById('appsScriptUrl');
+  const st = document.getElementById('syncStatus');
+  const val = (inp.value || '').trim();
+  try {
+    localStorage.setItem(APPS_SCRIPT_STORAGE_KEY, val);
+    st.textContent = val ? '已儲存 Apps Script 網址（本機瀏覽器）。' : '已清除 Apps Script 網址。';
+  } catch (e) {
+    st.textContent = '無法寫入 localStorage，但本次工作階段仍可使用。';
+  }
+}
+
+function buildResultPayload(className, seatNumber) {
+  const actualScore = getActualScore();
+  const totalDeductPts = totalDeductionCount * 5;
+  const stageDetails = {};
+  for (let i = 1; i <= 5; i++) {
+    stageDetails['stage' + i + '_wrong'] = stageWrongCounts[i] || 0;
+  }
+  return {
+    timestamp: new Date().toISOString(),
+    lab: '三角形內心探索實驗室',
+    class_name: className,
+    seat_number: seatNumber,
+    student_id: seatNumber,
+    stage1_wrong: stageDetails.stage1_wrong,
+    stage2_wrong: stageDetails.stage2_wrong,
+    stage3_wrong: stageDetails.stage3_wrong,
+    stage4_wrong: stageDetails.stage4_wrong,
+    stage5_wrong: stageDetails.stage5_wrong,
+    deduction_count: totalDeductionCount,
+    deduct_points: totalDeductPts,
+    score: actualScore
+  };
+}
+
+async function sendResultToSheet(payload) {
+  const url = getAppsScriptUrl();
+  const resultMsg = document.getElementById('resultSyncMsg');
+  const statusEl = document.getElementById('syncStatus');
+  if (!url) {
+    if (resultMsg) resultMsg.textContent = '尚未設定 Google Apps Script 網址，成績僅顯示於畫面（未寫入試算表）。';
+    return;
+  }
+  if (resultMsg) resultMsg.textContent = '正在將成績回傳至 Google 試算表…';
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (resultMsg) resultMsg.textContent = '✅ 已送出至 Google 試算表（請至試算表確認新增的一列資料）。';
+    if (statusEl) statusEl.textContent = '最近一次回傳時間：' + new Date().toLocaleString('zh-TW');
+  } catch (err) {
+    if (resultMsg) resultMsg.textContent = '⚠️ 回傳失敗，請通知老師手動登記成績。';
+    if (statusEl) statusEl.textContent = '回傳錯誤：' + err.message;
+  }
+}
+
+function testAppsScriptPayload() {
+  const payload = buildResultPayload('測試班', '00');
+  sendResultToSheet(payload);
+}
+
+</script>
+</body>
+</html>
